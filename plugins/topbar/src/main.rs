@@ -411,7 +411,7 @@ unsafe extern "system" fn fly_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                 }
             });
             if tip.is_empty() {
-                tip = if over.is_empty() { t!("Больше значков нет", "No more icons", ja: "これ以上アイコンはありません", pt: "Não há mais ícones", zh: "没有更多图标").into() } else { t!("Средняя кнопка: перенести на панель", "Middle click: move to the bar", ja: "中クリック: バーに移動", pt: "Clique do meio: mover para a barra", zh: "中键单击：移到任务栏").into() };
+                tip = if over.is_empty() { t!("?????? ??????? ???", "No more icons", ja: "?????????????????????", pt: "N?o h? mais ?cones", zh: "?????????").into() } else { t!("??????? ??????: ????????? ?? ??????", "Middle click: move to the bar", ja: "???????? ????????, pt: "Clique do meio: mover para a barra", zh: "???????????????").into() };
             }
             let mut tr = RECT { left: sc(10), top: r.bottom - sc(26), right: r.right - sc(10), bottom: r.bottom - sc(4) };
             DrawTextW(dc, wide(&tip).as_ptr(), -1, &mut tr, DT_LEFT | DT_NOPREFIX | DT_SINGLELINE | DT_END_ELLIPSIS | DT_VCENTER);
@@ -505,13 +505,13 @@ unsafe extern "system" fn tip_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
 unsafe fn tip_text(h: i32) -> String {
     match h {
         SEARCH => "Search".into(),
-        TASKVIEW => t!("Представление задач", "Task View", ja: "タスク ビュー", pt: "Visão de Tarefas").into(),
-        POW_R => t!("Перезагрузка", "Restart", ja: "再起動", pt: "Reiniciar", zh: "重启").into(),
-        POW_S => t!("Завершение работы", "Shut down", ja: "シャットダウン", pt: "Desligar", zh: "关机").into(),
+        TASKVIEW => t!("????????????? ?????", "Task View", ja: "??????????, pt: "Vis?o de Tarefas").into(),
+        POW_R => t!("????????????", "Restart", ja: "?????, pt: "Reiniciar", zh: "???").into(),
+        POW_S => t!("?????????? ??????", "Shut down", ja: "???????????", pt: "Desligar", zh: "???").into(),
         0 => "Start".into(),
         TAPP => "Hidden icons".into(),
-        GEAR => t!("Стиль", "Style", ja: "スタイル", pt: "Estilo", zh: "样式").into(),
-        SHOWDESK => t!("Показать рабочий стол", "Show desktop", ja: "デスクトップを表示", pt: "Mostrar a área de trabalho", zh: "显示桌面").into(),
+        GEAR => t!("?????", "Style", ja: "??????", pt: "Estilo", zh: "???").into(),
+        SHOWDESK => t!("???????? ??????? ????", "Show desktop", ja: "??????????????, pt: "Mostrar a ?rea de trabalho", zh: "??????").into(),
         CLOCK => {
             let mut t: SYSTEMTIME = zeroed();
             GetLocalTime(&mut t);
@@ -519,16 +519,16 @@ unsafe fn tip_text(h: i32) -> String {
             let n = GetDateFormatW(0x0400, 2, &t, null(), b.as_mut_ptr(), 80).max(1) as usize - 1; // DATE_LONGDATE
             String::from_utf16_lossy(&b[..n])
         }
-        LANG => tf!("Язык ввода: {}", "Input language: {}", ja: "入力言語: {}", pt: "Idioma de entrada: {}", zh: "输入语言：{}", layout_names(layouts().1).0),
+        LANG => tf!("???? ?????: {}", "Input language: {}", ja: "??????? {}", pt: "Idioma de entrada: {}", zh: "????????}", layout_names(layouts().1).0),
         WIFI_I => match net() {
-            Link::Wifi(q) => tf!("Wi‑Fi · сигнал {q}%", "Wi‑Fi · signal {q}%", ja: "Wi‑Fi · 信号 {q}%", pt: "Wi‑Fi · sinal {q}%", zh: "Wi‑Fi · 信号 {q}%"),
-            Link::NoInternet(_) => t!("Wi‑Fi подключён, но интернета нет", "Wi‑Fi connected, no internet", ja: "Wi‑Fi 接続済み、インターネットなし", pt: "Wi‑Fi conectado, sem internet", zh: "Wi‑Fi 已连接，无 Internet").into(),
-            Link::Cable => t!("Интернет по кабелю", "Internet over a cable", ja: "有線のインターネット", pt: "Internet por cabo", zh: "有线网络").into(),
-            Link::Offline => t!("Нет подключения к сети", "Not connected", ja: "未接続", pt: "Não conectado", zh: "未连接").into(),
+            Link::Wifi(q) => tf!("Wi??i ? ?????? {q}%", "Wi??i ? signal {q}%", ja: "Wi??i ? ??? {q}%", pt: "Wi??i ? sinal {q}%", zh: "Wi??i ? ??? {q}%"),
+            Link::NoInternet(_) => t!("Wi??i ?????????, ?? ????????? ???", "Wi??i connected, no internet", ja: "Wi??i ?????????????????????", pt: "Wi??i conectado, sem internet", zh: "Wi??i ????????Internet").into(),
+            Link::Cable => t!("???????? ?? ??????", "Internet over a cable", ja: "???????????????", pt: "Internet por cabo", zh: "??????").into(),
+            Link::Offline => t!("??? ??????????? ? ????", "Not connected", ja: "?????, pt: "N?o conectado", zh: "?????).into(),
         },
         VOL_I => vol_tip(),
         BAT_I => match BAT.get() {
-            (p, ac) if p >= 0 => format!("Battery {p}%{}", if ac { " · plugged in" } else { "" }),
+            (p, ac) if p >= 0 => format!("Battery {p}%{}", if ac { " ? plugged in" } else { "" }),
             _ => String::new(),
         },
         t if t > TAPP && t < TAPP + 100 => bar_idx().get((t - TAPP - 1) as usize).and_then(|&i| TAPPS.with_borrow(|t| t.get(i).map(|i| i.tip.clone()))).unwrap_or_default(),
@@ -679,7 +679,7 @@ unsafe fn sw_layout(sw: HWND) {
     SW_CARDS.set((rects, ids));
 }
 
-/// Delete (or a click on ×) in the switcher: closes the selected window and takes it off the list.
+/// Delete (or a click on ?) in the switcher: closes the selected window and takes it off the list.
 unsafe fn alt_close() {
     let w = SW.with_borrow_mut(|(v, i)| {
         let w = v.get(*i).copied();
@@ -735,7 +735,7 @@ unsafe extern "system" fn sw_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     match msg {
         WM_PAINT => SW.with_borrow(|(v, sel)| SW_CARDS.with_borrow(|(r, ids)| thumbs::paint(hwnd, v, r, ids, Some(*sel)))),
         WM_MOUSEACTIVATE => return MA_NOACTIVATE as isize,
-        // the pointer picks a card, a click switches to it, a middle click or × closes it, the wheel steps through
+        // the pointer picks a card, a click switches to it, a middle click or ? closes it, the wheel steps through
         WM_MOUSEMOVE => {
             if SW_PT.get().is_some_and(|p| p == cursor()) {
                 return 0;
@@ -830,7 +830,13 @@ unsafe fn remember_taskbar_state() -> usize {
 }
 
 unsafe fn show_taskbar(state: usize) {
-    set_state(tray()[0], state);
+    let tb = tray()[0];
+    if tb.is_null() {
+        // No explorer taskbar (rs-shell): start explorer to bring back the native taskbar (#302).
+        let _ = winrust_common::proc::start_shell_explorer();
+        return;
+    }
+    set_state(tb, state);
     for t in tray().into_iter().filter(|t| !t.is_null()) {
         ShowWindow(t, SW_SHOWNA);
     }
@@ -1627,9 +1633,9 @@ pub(crate) fn set_power_shown(on: bool) {
 /// Restart or shut down after a confirmation, so a stray click does not end the session.
 unsafe fn power_click(key: i32) {
     let (q, arg) = if key == POW_R {
-        (t!("Перезагрузить компьютер?", "Restart the computer?", ja: "コンピューターを再起動しますか?", pt: "Reiniciar o computador?", zh: "要重启计算机吗？"), "/r")
+        (t!("????????????? ??????????", "Restart the computer?", ja: "???????????????????????", pt: "Reiniciar o computador?", zh: "????????????"), "/r")
     } else {
-        (t!("Выключить компьютер?", "Shut down the computer?", ja: "コンピューターをシャットダウンしますか?", pt: "Desligar o computador?", zh: "要关闭计算机吗？"), "/s")
+        (t!("????????? ??????????", "Shut down the computer?", ja: "??????????????????????????????", pt: "Desligar o computador?", zh: "????????????"), "/s")
     };
     if MessageBoxW(BAR.load(Relaxed) as HWND, wide(q).as_ptr(), wide("WinRust").as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_TOPMOST | MB_SETFOREGROUND) == IDYES {
         let _ = Command::new("shutdown.exe").args([arg, "/t", "0"]).creation_flags(NO_WINDOW).spawn();
@@ -2775,18 +2781,18 @@ fn wstr_of(w: &[u16]) -> String {
     String::from_utf16_lossy(&w[..w.iter().position(|&c| c == 0).unwrap_or(w.len())])
 }
 
-/// "1 окно", "3 окна", "5 окон"; "1 window", "2 windows"; "3 个窗口" (no plural in Chinese).
+/// "1 ????", "3 ????", "5 ????"; "1 window", "2 windows"; "3 ????? (no plural in Chinese).
 fn windows_ru(n: usize) -> String {
     use i18n::Lang;
     let w = match lang!() {
         Lang::En => if n == 1 { "window" } else { "windows" },
         Lang::Pt => if n == 1 { "janela" } else { "janelas" },
-        Lang::Ja => "ウィンドウ",
-        Lang::Zh => "个窗口",
+        Lang::Ja => "????????,
+        Lang::Zh => "?????,
         Lang::Ru => match (n % 10, n % 100) {
-            (1, x) if x != 11 => "окно",
-            (2..=4, x) if !(12..=14).contains(&x) => "окна",
-            _ => "окон",
+            (1, x) if x != 11 => "????",
+            (2..=4, x) if !(12..=14).contains(&x) => "????",
+            _ => "????",
         },
     };
     format!("{n} {w}")
@@ -2813,9 +2819,9 @@ unsafe fn app_menu(hwnd: HWND, h: i32) {
     let stem = std::path::Path::new(&launch).file_stem().unwrap_or_default().to_string_lossy().to_string();
     let name: String = stem.chars().take(1).flat_map(char::to_uppercase).chain(stem.chars().skip(1)).collect();
     let sub = match (wins.len(), pin.is_some()) {
-        (0, _) => t!("Закреплено · не запущено", "Pinned · not running", ja: "固定済み · 未起動", pt: "Fixado · não está em execução", zh: "已固定 · 未运行").to_string(),
-        (n, true) => tf!("Закреплено · {}", "Pinned · {}", ja: "固定済み · {}", pt: "Fixado · {}", zh: "已固定 · {}", windows_ru(n)),
-        (n, false) => tf!("Запущено · {}", "Running · {}", ja: "実行中 · {}", pt: "Em execução · {}", zh: "运行中 · {}", windows_ru(n)),
+        (0, _) => t!("?????????? ? ?? ????????", "Pinned ? not running", ja: "?????? ? ?????, pt: "Fixado ? n?o est? em execu??o", zh: "?????? ?????).to_string(),
+        (n, true) => tf!("?????????? ? {}", "Pinned ? {}", ja: "?????? ? {}", pt: "Fixado ? {}", zh: "?????? {}", windows_ru(n)),
+        (n, false) => tf!("???????? ? {}", "Running ? {}", ja: "?????? {}", pt: "Em execu??o ? {}", zh: "?????? {}", windows_ru(n)),
     };
     let icon = if picon.is_null() { bicon } else { picon };
     let mut items: Vec<(fly::MItem, A)> = Vec::new();
@@ -2827,30 +2833,30 @@ unsafe fn app_menu(hwnd: HWND, h: i32) {
         }
     }
     if !launch.is_empty() {
-        let it = fly::MItem::new(if wins.is_empty() { t!("Открыть", "Open", ja: "開く", pt: "Abrir", zh: "打开") } else { t!("Новое окно", "New window", ja: "新しいウィンドウ", pt: "Nova janela", zh: "新建窗口") });
+        let it = fly::MItem::new(if wins.is_empty() { t!("???????", "Open", ja: "???", pt: "Abrir", zh: "???") } else { t!("????? ????", "New window", ja: "????????????", pt: "Nova janela", zh: "??????") });
         items.push((if items.is_empty() { it } else { it.sep() }, A::Open));
     }
     if pin.is_some() {
-        items.push((fly::MItem::new(t!("Открепить от панели", "Unpin from the bar", ja: "バーから固定を外す", pt: "Desafixar da barra", zh: "从任务栏取消固定")), A::Pin));
+        items.push((fly::MItem::new(t!("????????? ?? ??????", "Unpin from the bar", ja: "??????????????, pt: "Desafixar da barra", zh: "????????????")), A::Pin));
     } else if !exe.is_empty() {
-        items.push((fly::MItem::new(t!("Закрепить на панели", "Pin to the bar", ja: "バーに固定する", pt: "Fixar na barra", zh: "固定到任务栏")), A::Pin));
+        items.push((fly::MItem::new(t!("????????? ?? ??????", "Pin to the bar", ja: "???????????, pt: "Fixar na barra", zh: "?????????")), A::Pin));
     }
     if let Some(p) = pin.filter(|_| !lnk.is_empty()) {
         let n = PINS.with_borrow(|p| p.len());
         if p > 0 {
-            items.push((fly::MItem::new(if vert() { t!("Выше", "Move up", ja: "上へ移動", pt: "Mover para cima", zh: "上移") } else { t!("Сдвинуть влево", "Move left", ja: "左へ移動", pt: "Mover para a esquerda", zh: "左移") }), A::Left));
+            items.push((fly::MItem::new(if vert() { t!("????", "Move up", ja: "??????", pt: "Mover para cima", zh: "???") } else { t!("???????? ?????", "Move left", ja: "??????", pt: "Mover para a esquerda", zh: "???") }), A::Left));
         }
         if p + 1 < n {
-            items.push((fly::MItem::new(if vert() { t!("Ниже", "Move down", ja: "下へ移動", pt: "Mover para baixo", zh: "下移") } else { t!("Сдвинуть вправо", "Move right", ja: "右へ移動", pt: "Mover para a direita", zh: "右移") }), A::Right));
+            items.push((fly::MItem::new(if vert() { t!("????", "Move down", ja: "??????", pt: "Mover para baixo", zh: "???") } else { t!("???????? ??????", "Move right", ja: "??????", pt: "Mover para a direita", zh: "???") }), A::Right));
         }
     }
     if !launch.is_empty() {
         let s = fly::start_pinned(&launch);
-        items.push((fly::MItem::new(if s { t!("Убрать из Пуска", "Remove from Start", ja: "スタートから削除", pt: "Remover do Iniciar", zh: "从开始菜单移除") } else { t!("Добавить в Пуск", "Add to Start", ja: "スタートに追加", pt: "Adicionar ao Iniciar", zh: "添加到开始菜单") }), A::Start));
+        items.push((fly::MItem::new(if s { t!("?????? ?? ?????", "Remove from Start", ja: "????????????", pt: "Remover do Iniciar", zh: "???????????) } else { t!("???????? ? ????", "Add to Start", ja: "???????????, pt: "Adicionar ao Iniciar", zh: "???????????) }), A::Start));
     }
     if !wins.is_empty() {
-        items.push((fly::MItem::new(if wins.len() > 1 { t!("Закрыть все окна", "Close all windows", ja: "すべてのウィンドウを閉じる", pt: "Fechar todas as janelas", zh: "关闭所有窗口") } else { t!("Закрыть окно", "Close window", ja: "ウィンドウを閉じる", pt: "Fechar janela", zh: "关闭窗口") }).hint("Alt+F4").sep(), A::Close));
-        items.push((fly::MItem::new(t!("Завершить процесс", "End process", ja: "プロセスを終了", pt: "Finalizar processo", zh: "结束进程")).danger(), A::Kill));
+        items.push((fly::MItem::new(if wins.len() > 1 { t!("??????? ??? ????", "Close all windows", ja: "????????????????????, pt: "Fechar todas as janelas", zh: "??????????) } else { t!("??????? ????", "Close window", ja: "??????????????, pt: "Fechar janela", zh: "??????") }).hint("Alt+F4").sep(), A::Close));
+        items.push((fly::MItem::new(t!("????????? ???????", "End process", ja: "???????????, pt: "Finalizar processo", zh: "??????")).danger(), A::Kill));
     }
     let acts: Vec<A> = items.iter().map(|x| x.1).collect();
     let items = items.into_iter().map(|x| x.0).collect();
@@ -3085,23 +3091,23 @@ unsafe fn start_menu() {
     let bar = BAR.load(Relaxed) as HWND;
     // (label in ru/en/ja/pt/zh, target); "!" targets are actions of ours, the rest goes through `open`
     let tools: [(&str, &str, &str, &str, &str, &str); 15] = [
-        ("Приложения и возможности", "Apps and Features", "アプリと機能", "Aplicativos e Recursos", "应用和功能", "ms-settings:appsfeatures"),
-        ("Электропитание", "Power Options", "電源オプション", "Opções de Energia", "电源选项", "powercfg.cpl"),
-        ("Просмотр событий", "Event Viewer", "イベント ビューアー", "Visualizador de Eventos", "事件查看器", "eventvwr.msc"),
-        ("Система", "System", "システム", "Sistema", "系统", "ms-settings:about"),
-        ("Диспетчер устройств", "Device Manager", "デバイス マネージャー", "Gerenciador de Dispositivos", "设备管理器", "devmgmt.msc"),
-        ("Сетевые подключения", "Network Connections", "ネットワーク接続", "Conexões de Rede", "网络连接", "ms-settings:network"),
-        ("Управление дисками", "Disk Management", "ディスクの管理", "Gerenciamento de Disco", "磁盘管理", "diskmgmt.msc"),
-        ("Управление компьютером", "Computer Management", "コンピューターの管理", "Gerenciamento do Computador", "计算机管理", "compmgmt.msc"),
-        ("Терминал", "Terminal", "ターミナル", "Terminal", "终端", "!term"),
-        ("Диспетчер задач", "Task Manager", "タスク マネージャー", "Gerenciador de Tarefas", "任务管理器", "taskmgr.exe"),
-        ("Параметры", "Settings", "設定", "Configurações", "设置", "ms-settings:"),
-        ("Проводник", "File Explorer", "エクスプローラー", "Explorador de Arquivos", "文件资源管理器", "shell:MyComputerFolder"),
-        ("Выполнить", "Run", "ファイル名を指定して実行", "Executar", "运行", "!run"),
-        ("Рабочий стол", "Desktop", "デスクトップ", "Área de Trabalho", "桌面", "!desktop"),
-        ("Представление задач", "Task View", "タスク ビュー", "Visão de Tarefas", "任务视图", "!taskview"),
+        ("?????????? ? ???????????", "Apps and Features", "?????????", "Aplicativos e Recursos", "????????, "ms-settings:appsfeatures"),
+        ("??????????????", "Power Options", "???????????, "Op??es de Energia", "??????", "powercfg.cpl"),
+        ("???????? ???????", "Event Viewer", "?????? ????????, "Visualizador de Eventos", "????????, "eventvwr.msc"),
+        ("???????", "System", "??????", "Sistema", "???", "ms-settings:about"),
+        ("????????? ?????????", "Device Manager", "?????? ?????????", "Gerenciador de Dispositivos", "????????, "devmgmt.msc"),
+        ("??????? ???????????", "Network Connections", "????????????", "Conex?es de Rede", "??????", "ms-settings:network"),
+        ("?????????? ???????", "Disk Management", "???????????, "Gerenciamento de Disco", "??????", "diskmgmt.msc"),
+        ("?????????? ???????????", "Computer Management", "???????????????", "Gerenciamento do Computador", "????????, "compmgmt.msc"),
+        ("????????", "Terminal", "????????, "Terminal", "???", "!term"),
+        ("????????? ?????", "Task Manager", "??????????????", "Gerenciador de Tarefas", "????????, "taskmgr.exe"),
+        ("?????????", "Settings", "???", "Configura??es", "???", "ms-settings:"),
+        ("?????????", "File Explorer", "????????????", "Explorador de Arquivos", "???????????, "shell:MyComputerFolder"),
+        ("?????????", "Run", "??????????????????", "Executar", "???", "!run"),
+        ("??????? ????", "Desktop", "?????????", "?rea de Trabalho", "???", "!desktop"),
+        ("????????????? ?????", "Task View", "??????????, "Vis?o de Tarefas", "??????", "!taskview"),
     ];
-    let power = [("Блокировка", "Lock", "ロック", "Bloquear", "锁定", "!lock"), ("Сон", "Sleep", "スリープ", "Suspender", "睡眠", "!sleep"), ("Перезагрузка", "Restart", "再起動", "Reiniciar", "重启", "!restart"), ("Завершение работы", "Shut down", "シャットダウン", "Desligar", "关机", "!shutdown")];
+    let power = [("??????????", "Lock", "?????, "Bloquear", "???", "!lock"), ("???", "Sleep", "??????", "Suspender", "???", "!sleep"), ("????????????", "Restart", "?????, "Reiniciar", "???", "!restart"), ("?????????? ??????", "Shut down", "???????????", "Desligar", "???", "!shutdown")];
     let mut items = Vec::new();
     let mut targets = Vec::new();
     for (i, (ru, en, ja, pt, zh, to)) in tools.iter().chain(power.iter()).enumerate() {
@@ -3109,7 +3115,7 @@ unsafe fn start_menu() {
         items.push(if i == tools.len() { it.sep() } else { it });
         targets.push(*to);
     }
-    let head = (null_mut(), "\u{E700}", t!("Пуск", "Start", ja: "開始", pt: "Iniciar", zh: "启动").to_string(), String::new());
+    let head = (null_mut(), "\u{E700}", t!("????", "Start", ja: "???", pt: "Iniciar", zh: "???").to_string(), String::new());
     fly::menu(tip_cx(&bar_layout(bar), 0), Some(head), items, move |i| {
         let Some(&to) = targets.get(i) else { return };
         let quiet = |c: &mut Command| { let _ = c.creation_flags(NO_WINDOW).spawn(); };
@@ -3322,8 +3328,8 @@ unsafe fn click(h: i32, left: bool, mid: bool) {
         CLOCK => {
             // right click: like Windows 11, a menu with the date and time and notification settings (#126)
             let items = vec![
-                fly::MItem::new(t!("Настройка даты и времени", "Adjust date and time", ja: "日付と時刻を調整する", pt: "Ajustar data e hora")),
-                fly::MItem::new(t!("Параметры уведомлений", "Notification settings", ja: "通知の設定", pt: "Configurações de notificação")),
+                fly::MItem::new(t!("????????? ???? ? ???????", "Adjust date and time", ja: "???????????????", pt: "Ajustar data e hora")),
+                fly::MItem::new(t!("????????? ???????????", "Notification settings", ja: "????????, pt: "Configura??es de notifica??o")),
             ];
             fly::menu(tip_cx(&bar_layout(BAR.load(Relaxed) as HWND), CLOCK), None, items, |i| {
                 if i == 0 {
@@ -3890,7 +3896,7 @@ mod tests {
         let m = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
         assert!(covers_monitor(m, m, false, false)); // plain borderless / exclusive fullscreen
         assert!(covers_monitor(m, m, true, false)); // borderless window that kept its caption style
-        // Minecraft (SDL_app): caption style, not maximized, sized one pixel past the monitor — still fullscreen
+        // Minecraft (SDL_app): caption style, not maximized, sized one pixel past the monitor ??still fullscreen
         assert!(covers_monitor(RECT { left: 0, top: 0, right: 1921, bottom: 1080 }, m, true, false));
         assert!(!covers_monitor(RECT { left: -8, top: -8, right: 1928, bottom: 1088 }, m, true, true)); // framed maximized window (#88)
         assert!(!covers_monitor(m, m, true, true)); // a maximized window is never a game
@@ -4013,3 +4019,5 @@ mod restore_rect_tests {
         assert!(!clamp_rect(&mut n, work));
     }
 }
+
+
